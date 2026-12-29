@@ -19,6 +19,7 @@ if __name__ == "__main__":
     # Load the NIR graph
     graph = nirviz.visualize(nir_file, style_file=yaml_file, orientation=orientation)
     if args.output == "stdout":
+        sys.stdout.reconfigure(encoding="utf-8")  # the SVG header declares UTF-8
         sys.stdout.write(str(graph))
     elif args.output.endswith(".svg") or args.output.endswith(".png"):
         graph.save(args.output)

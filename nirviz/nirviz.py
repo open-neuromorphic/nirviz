@@ -67,6 +67,13 @@ class visualize:
             raise ValueError(f'invalid value \"{x.args[0]}\" in {source}: must be either {list(rankdirMap.keys())}')
 
 
+    @staticmethod
+    def __dot_id(name: str) -> str:
+        # These characters have a meaning in DOT: "a:b" in an edge is port b of node a, "<a>" is HTML,
+        # "%1" is an internal name.
+        # Graphviz renders the entities as the characters themselves.
+        return name.translate({ord(c): f"&#{ord(c)};" for c in '&:<>\\%'})
+
     def __construct_graph(self) -> graphviz.Digraph:
         viz_graph = graphviz.Digraph(format="svg",
                                      graph_attr={'rankdir': self.__get_rankdir()})
@@ -74,11 +81,11 @@ class visualize:
         for node_id in self.nir_graph.nodes:
             name = type(self.nir_graph.nodes[node_id]).__name__
             style = self.__pick_style(name)
-            viz_graph.node(node_id, label=name, **style)
+            viz_graph.node(self.__dot_id(node_id), label=name, **style)
 
         # Generate edges
         for src_id, tgt_id in self.nir_graph.edges:
-            viz_graph.edge(src_id, tgt_id)
+            viz_graph.edge(self.__dot_id(src_id), self.__dot_id(tgt_id))
 
         return viz_graph
 
@@ -103,7 +110,7 @@ class visualize:
     def save(self, path: typing.Union[str, pathlib.Path], dpi: typing.Optional[int] = None) -> None:
         path = pathlib.Path(path)
         if path.suffix.lower() == ".svg":
-            path.write_text(str(self))
+            path.write_text(str(self), encoding="utf-8")
         else:
             self.to_image(dpi=dpi).save(path)
 

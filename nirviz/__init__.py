@@ -1,3 +1,4 @@
+import sys
 from importlib.metadata import version as metadata_version, PackageNotFoundError
 
 # Exposing imports
@@ -8,5 +9,5 @@ try:
     __version__ = version = metadata_version("nirviz")
     del metadata_version
 except PackageNotFoundError:
-    print('nirviz: package not found')
+    print('nirviz: package not found', file=sys.stderr)
     pass
