@@ -52,10 +52,22 @@ class visualize:
 
         return self.style_dict['defaults']['node']['attributes']
 
+    # Style files written before the "orientation" key existed used "draw-direction".
+    LEGACY_DRAW_DIRECTION = {'left-right': 'horizontal', 'top-bottom': 'vertical'}
+
     def __get_rankdir(self) -> str:
         if self.orientation is None:
-            self.orientation = self.style_dict["meta-categories"]["draw-direction"]
-            source = f"{self.style_file} [meta-categories/draw-direction]"
+            meta = self.style_dict.get("meta-categories") or {}
+            if "orientation" in meta:
+                self.orientation = meta["orientation"]
+                source = f"{self.style_file} [meta-categories/orientation]"
+            elif "draw-direction" in meta:
+                legacy = meta["draw-direction"]
+                self.orientation = self.LEGACY_DRAW_DIRECTION.get(legacy, legacy)
+                source = f"{self.style_file} [meta-categories/draw-direction]"
+            else:
+                self.orientation = "horizontal"
+                source = "default"
         else:
             source = "argument \"orientation\""
 

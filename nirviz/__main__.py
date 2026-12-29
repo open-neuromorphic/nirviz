@@ -8,7 +8,7 @@ if __name__ == "__main__":
     parser.add_argument("file", type=argparse.FileType('r'), help="The NIR graph file to read from.")
 
     parser.add_argument("output", type=str, default="stdout", nargs='?', help="The output file to write the graph to. Defaults to stdout.")
-    parser.add_argument("--orientation", choices=["horizontal", "vertical"], default="horizontal", help="Set orientation to 'horizontal' or 'vertical' (default: horizontal).")
+    parser.add_argument("--orientation", choices=["horizontal", "vertical"], default=None, help="Set orientation to 'horizontal' or 'vertical' (default: the style file's meta-categories/orientation, horizontal in the bundled style).")
     parser.add_argument("--yaml", type=str, default=None, help="Style file defined in yaml. Defaults to the bundled style file.")
 
     args = parser.parse_args()
